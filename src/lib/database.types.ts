@@ -189,6 +189,148 @@ export type CashMovementRow = {
   created_by: string | null;
   created_at: string;
 };
+/** Equipo de Wattalis (rol de plataforma). Ver supabase/migrations/20261125090000_subscriptions.sql. */
+export type PlatformAdminRow = { user_id: string; role: "platform_admin" | "billing_support"; created_at: string; created_by: string | null };
+
+// Directorio público -------------------------------------------------------------
+export type DirectoryStatus = "draft" | "published" | "withdrawn";
+export type DirectorySpecialtyRow = { slug: string; area_id: string; label: string; sort_order: number };
+export type DirectoryLocationRow = Timestamps & {
+  id: string;
+  organization_id: string;
+  name: string;
+  street: string | null;
+  neighborhood: string | null;
+  municipality: string;
+  city: string;
+  state: string;
+  postal_code: string | null;
+  reference: string | null;
+  phone: string | null;
+  email: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  wheelchair_accessible: boolean | null;
+  parking: boolean | null;
+  created_by: string | null;
+};
+export type DirectoryProfileRow = Timestamps & {
+  id: string;
+  organization_id: string;
+  professional_id: string;
+  slug: string;
+  status: DirectoryStatus;
+  given_names: string;
+  family_names: string;
+  professional_title: string | null;
+  specialty_slugs: string[];
+  summary: string | null;
+  bio: string | null;
+  education: string[];
+  experience: string[];
+  languages: string[];
+  license_number: string | null;
+  modalities: string[];
+  payment_methods: string[];
+  issues_invoice: boolean | null;
+  insurers: string[];
+  portrait_photo_id: string | null;
+  published_snapshot: Json | null;
+  published_at: string | null;
+  published_by: string | null;
+  withdrawn_at: string | null;
+  withdrawn_by: string | null;
+  created_by: string | null;
+  updated_by: string | null;
+};
+export type DirectoryPhotoRow = Timestamps & {
+  id: string;
+  organization_id: string;
+  profile_id: string | null;
+  location_id: string | null;
+  storage_key: string;
+  public_path: string;
+  alt: string;
+  caption: string | null;
+  width: number;
+  height: number;
+  bytes: number;
+  sort_order: number;
+  consent_confirmed: boolean;
+  public_copy: boolean;
+  created_by: string | null;
+};
+export type DirectoryProfileLocationRow = { organization_id: string; profile_id: string; location_id: string; sort_order: number; show_hours: boolean };
+export type DirectoryProfileServiceRow = {
+  organization_id: string;
+  profile_id: string;
+  service_id: string;
+  sort_order: number;
+  show_price: boolean;
+  location_ids: string[];
+};
+export type DirectoryOfficeHoursRow = {
+  id: string;
+  organization_id: string;
+  profile_id: string;
+  location_id: string;
+  weekday: number;
+  opens: string;
+  closes: string;
+};
+export type DirectoryMediaState = { id: string; storage_key: string; public_path: string; public_copy: boolean; wanted: boolean; orphan: boolean };
+export type DirectoryLocationInsert = {
+  organization_id: string;
+  name: string;
+  street?: string | null;
+  neighborhood?: string | null;
+  municipality: string;
+  city: string;
+  state: string;
+  postal_code?: string | null;
+  reference?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  wheelchair_accessible?: boolean | null;
+  parking?: boolean | null;
+};
+export type DirectoryProfileUpdate = Partial<
+  Pick<
+    DirectoryProfileRow,
+    | "slug"
+    | "given_names"
+    | "family_names"
+    | "professional_title"
+    | "specialty_slugs"
+    | "summary"
+    | "bio"
+    | "education"
+    | "experience"
+    | "languages"
+    | "license_number"
+    | "modalities"
+    | "payment_methods"
+    | "issues_invoice"
+    | "insurers"
+    | "portrait_photo_id"
+  >
+>;
+export type DirectoryPhotoInsert = {
+  organization_id: string;
+  profile_id?: string | null;
+  location_id?: string | null;
+  storage_key: string;
+  public_path: string;
+  alt: string;
+  caption?: string | null;
+  width: number;
+  height: number;
+  bytes: number;
+  sort_order?: number;
+  consent_confirmed: boolean;
+};
 export type CashSessionTotals = {
   opening_amount: number;
   cash_sales: number;
@@ -374,6 +516,14 @@ export type Database = {
       charge_items: Table<ChargeItemRow, never>;
       payments: Table<PaymentRow, never>;
       cash_movements: Table<CashMovementRow, never>;
+      platform_admins: Table<PlatformAdminRow, never>;
+      directory_specialties: Table<DirectorySpecialtyRow, never>;
+      directory_locations: Table<DirectoryLocationRow, DirectoryLocationInsert>;
+      directory_profiles: Table<DirectoryProfileRow, DirectoryProfileUpdate>;
+      directory_photos: Table<DirectoryPhotoRow, DirectoryPhotoInsert & { alt?: string; caption?: string | null; sort_order?: number }>;
+      directory_profile_locations: Table<DirectoryProfileLocationRow, never>;
+      directory_profile_services: Table<DirectoryProfileServiceRow, never>;
+      directory_office_hours: Table<DirectoryOfficeHoursRow, never>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -489,6 +639,20 @@ export type Database = {
       };
       close_cash_session: { Args: { p_session_id: string; p_counted_amount: number; p_notes?: string | null }; Returns: CashSessionRow };
       cash_session_totals: { Args: { p_session_id: string }; Returns: CashSessionTotals[] };
+      directory_create_profile: { Args: { p_professional_id: string }; Returns: string };
+      directory_suggest_slug: { Args: { p_profile_id: string; p_name: string }; Returns: string };
+      directory_profile_check: { Args: { p_profile_id: string }; Returns: Json };
+      directory_publish: { Args: { p_profile_id: string }; Returns: Json };
+      directory_withdraw: { Args: { p_profile_id: string }; Returns: undefined };
+      directory_set_profile_locations: { Args: { p_profile_id: string; p_items: Json }; Returns: undefined };
+      directory_set_profile_services: { Args: { p_profile_id: string; p_items: Json }; Returns: undefined };
+      directory_set_office_hours: { Args: { p_profile_id: string; p_hours: Json }; Returns: undefined };
+      directory_media_state: { Args: { p_organization_id: string }; Returns: DirectoryMediaState[] };
+      directory_media_mark: { Args: { p_organization_id: string; p_copied: string[]; p_removed: string[]; p_deleted: string[] }; Returns: undefined };
+      directory_published_profiles: {
+        Args: { p_token: string; p_slug?: string | null };
+        Returns: { organization_id: string; profile: Json; published_at: string }[];
+      };
     };
     Enums: {
       member_role: MemberRole;
@@ -499,6 +663,7 @@ export type Database = {
       payment_method: PaymentMethod;
       charge_status: ChargeStatus;
       cash_movement_kind: CashMovementKind;
+      directory_status: DirectoryStatus;
     };
     CompositeTypes: Record<string, never>;
   };

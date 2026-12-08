@@ -22,12 +22,32 @@ export function permissionsFor(role: MemberRole) {
     financialReports: role === "admin",
     /** Reportes de operación: citas, profesionales, pacientes y citas por cobrar. */
     operationalReports: role === "admin",
+    /**
+     * Suscripción y facturación del espacio (plan, cobros, métodos de pago).
+     * Independiente de lo que incluye el plan; el servicio de facturación lo
+     * vuelve a verificar en el servidor (ver features/billing/authz.ts).
+     */
+    manageBilling: role === "admin",
+    /**
+     * Perfil público en el directorio: Administración edita todo, publica y
+     * retira. El propio profesional (cuenta vinculada) edita parte de SU perfil
+     * y puede publicarlo; eso depende del vínculo, no del rol (ver
+     * directoryAccess). Recepción no tiene acceso.
+     */
+    manageDirectory: role === "admin",
   };
 }
 
 export type Permissions = ReturnType<typeof permissionsFor>;
 
-export type NavLink = { href: string; label: string };
+export type NavLink = {
+  href: string;
+  label: string;
+  /** Solo activo en la ruta exacta (p. ej. «General» dentro de Configuración). */
+  exact?: boolean;
+  /** Otras rutas que también marcan este enlace como activo. */
+  alsoActive?: string[];
+};
 /**
  * Bloque de la barra lateral:
  * - general: Inicio, arriba de todo.
@@ -37,7 +57,7 @@ export type NavLink = { href: string; label: string };
  */
 export type NavSection = "general" | "area" | "clinic" | "settings";
 export type NavItem = NavLink & {
-  icon: "home" | "calendar" | "schedule" | "users" | "contacts" | "cash" | "services" | "reports" | "settings";
+  icon: "home" | "calendar" | "schedule" | "users" | "contacts" | "cash" | "services" | "reports" | "globe" | "settings";
   section: NavSection;
   children?: NavLink[];
 };
@@ -47,6 +67,12 @@ export const SALES_NAV: NavLink[] = [
   { href: "/ventas/caja", label: "Caja" },
   { href: "/ventas/mis-ventas", label: "Mis ventas" },
   { href: "/ventas/precorte", label: "Precorte" },
+];
+
+/** Submenú de Configuración para Administración. */
+export const SETTINGS_NAV: NavLink[] = [
+  { href: "/configuracion", label: "General", exact: true },
+  { href: "/configuracion/suscripcion", label: "Suscripción y facturación", alsoActive: ["/configuracion/facturacion"] },
 ];
 
 /**
@@ -67,6 +93,23 @@ export function navigationFor(role: MemberRole, { ownSchedule = false }: { ownSc
   if (can.viewCatalog) items.push({ href: "/servicios", label: "Servicios", icon: "services", section: "clinic" });
   // Quien atiende consultas siempre tiene al menos su propio reporte de actividad.
   if (can.financialReports || can.operationalReports || ownSchedule) items.push({ href: "/reportes", label: "Reportes", icon: "reports", section: "clinic" });
-  items.push({ href: "/configuracion", label: "Configuración", icon: "settings", section: "settings" });
+  if (directoryAccess(role, ownSchedule) !== "none") items.push({ href: "/perfil-publico", label: "Perfil público", icon: "globe", section: "clinic" });
+  items.push({
+    href: "/configuracion",
+    label: "Configuración",
+    icon: "settings",
+    section: "settings",
+    children: can.manageBilling ? SETTINGS_NAV : undefined,
+  });
   return items;
+}
+
+/**
+ * Acceso a «Perfil público»: Administración (todos los perfiles del espacio) o
+ * quien tiene un perfil profesional vinculado (solo el suyo). Recepción, nada.
+ */
+export function directoryAccess(role: MemberRole, hasOwnProfessional: boolean): "all" | "own" | "none" {
+  if (role === "admin") return "all";
+  if (role === "reception") return "none";
+  return hasOwnProfessional ? "own" : "none";
 }

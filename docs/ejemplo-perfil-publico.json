@@ -1,0 +1,108 @@
+{
+  "id": "prof_cebbe68cbb77",
+  "slug": "ana-ruiz",
+  "status": "published",
+  "isDemo": false,
+  "publicName": "Ana Lucía Ruiz Peralta",
+  "sortName": "Ruiz Peralta, Ana Lucía",
+  "professionalTitle": "Médica general",
+  "areaId": "atencion-medica",
+  "specialtySlugs": [
+    "pediatria",
+    "medicina-general"
+  ],
+  "summary": "Consulta para toda la familia.",
+  "bio": "Atiendo desde 2012.",
+  "experience": [
+    "Consulta externa"
+  ],
+  "education": [
+    "Médica cirujana, UNAM"
+  ],
+  "languages": [
+    "Español",
+    "Inglés"
+  ],
+  "photo": {
+    "src": "https://media.wattalis.mx/publico/p/prof_cebbe68cbb77/4c22290b308b4d4381abeddd132488cc.webp",
+    "alt": "Retrato de Ana Lucía Ruiz Peralta",
+    "width": 800,
+    "height": 800,
+    "illustrative": false
+  },
+  "modalities": [
+    "presencial",
+    "en-linea"
+  ],
+  "paymentMethods": [
+    "efectivo",
+    "tarjeta"
+  ],
+  "issuesInvoice": true,
+  "locations": [
+    {
+      "id": "sede_4af6bceb7a28",
+      "name": "Consultorio Roma",
+      "street": "Calle Ejemplo 101, interior 3",
+      "neighborhood": "Roma Norte",
+      "municipality": "Cuauhtémoc",
+      "city": "Ciudad de México",
+      "state": "Ciudad de México",
+      "postalCode": "06700",
+      "reference": "Frente al parque",
+      "phone": "5500000101",
+      "latitude": 19.4195,
+      "longitude": -99.1617,
+      "wheelchairAccessible": true,
+      "parking": false,
+      "photos": [
+        {
+          "src": "https://media.wattalis.mx/publico/s/sede_4af6bceb7a28/3ecab1cbad9f40b7952aef0139b64db5.webp",
+          "alt": "Recepción con mostrador y área de registro",
+          "width": 1600,
+          "height": 1200,
+          "illustrative": false,
+          "caption": "Recepción"
+        }
+      ]
+    },
+    {
+      "id": "sede_c3c6b0d2c885",
+      "name": "Consultorio Sur",
+      "street": "Calle Ejemplo 101, interior 3",
+      "neighborhood": "Roma Norte",
+      "municipality": "Cuauhtémoc",
+      "city": "Ciudad de México",
+      "state": "Ciudad de México",
+      "postalCode": "06700",
+      "wheelchairAccessible": true,
+      "parking": false
+    }
+  ],
+  "services": [
+    {
+      "id": "srv_06a35d7cad82",
+      "name": "Consulta general",
+      "description": "Valoración y plan de tratamiento.",
+      "durationMinutes": 30,
+      "priceMXN": 850,
+      "locationIds": [
+        "sede_4af6bceb7a28"
+      ]
+    }
+  ],
+  "officeHours": [
+    {
+      "locationId": "sede_4af6bceb7a28",
+      "day": 1,
+      "opens": "09:00",
+      "closes": "14:00"
+    },
+    {
+      "locationId": "sede_4af6bceb7a28",
+      "day": 1,
+      "opens": "16:00",
+      "closes": "20:00"
+    }
+  ]
+}

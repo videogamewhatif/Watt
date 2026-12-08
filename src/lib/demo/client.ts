@@ -8,6 +8,16 @@ import type { ServerClient } from "@/lib/supabase/server";
 import { addDays, hhmm, isoWeekday, localParts, minutesOf, zonedToInstant } from "@/lib/tz";
 import { sessionTotals } from "./cash";
 import { contactComputed, type DemoStore, getDemoStore, normalizeSearch, phoneDigits, type Row } from "./data";
+import {
+  DIRECTORY_RPC,
+  directoryCanSee,
+  directoryCanWrite,
+  directoryDefaults,
+  directoryValidateDelete,
+  directoryValidateInsert,
+  directoryValidateUpdate,
+  isDirectoryTable,
+} from "./directory";
 import { DEMO_PERSONAS } from "./personas";
 
 type DbError = { message: string; code: string; details: string | null; hint: string | null };
@@ -58,6 +68,7 @@ class Viewer {
   }
 
   canSee(table: Table, r: Row): boolean {
+    if (isDirectoryTable(table)) return directoryCanSee(this, table, r);
     switch (table) {
       case "profiles":
         return r.id === this.uid || this.coMembers.has(r.id);
@@ -98,6 +109,7 @@ class Viewer {
   }
 
   canWrite(table: Table, op: "insert" | "update" | "delete", r: Row): boolean {
+    if (isDirectoryTable(table)) return directoryCanWrite(this, table, op, r);
     const org = r.organization_id;
     switch (table) {
       case "profiles":
@@ -342,6 +354,7 @@ class DemoQuery implements PromiseLike<Result> {
 function withDefaults(table: Table, values: Row, uid: string): Row {
   const now = new Date().toISOString();
   const base: Row = { id: crypto.randomUUID(), created_at: now, updated_at: now };
+  if (isDirectoryTable(table)) return directoryDefaults(table, values, uid);
   switch (table) {
     case "professionals":
       return { ...base, user_id: null, professional_type: "medico", specialty: null, color: "#0f766e", email: null, phone: null, active: true, deactivated_at: null, ...values };
@@ -359,6 +372,7 @@ function withDefaults(table: Table, values: Row, uid: string): Row {
 }
 
 function validateInsert(db: DemoStore, table: Table, row: Row): DbError | null {
+  if (isDirectoryTable(table)) return directoryValidateInsert(db, table, row);
   const sameOrg = (t: Table, id: string) => (db[t] as Row[]).some((r) => r.id === id && r.organization_id === row.organization_id);
   if (table === "contacts" && !row.phone && !row.email) return err("violates check constraint", "23514");
   if (table === "professional_services") {
@@ -379,6 +393,7 @@ function validateInsert(db: DemoStore, table: Table, row: Row): DbError | null {
 function validateUpdate(v: Viewer, table: Table, before: Row, next: Row): DbError | null {
   const db = v.db;
   if (next.organization_id !== before.organization_id) return err("organization_immutable");
+  if (isDirectoryTable(table)) return directoryValidateUpdate(v, table, before, next);
   if (table === "organizations") {
     try {
       new Intl.DateTimeFormat("en", { timeZone: next.timezone });
@@ -402,6 +417,7 @@ function validateUpdate(v: Viewer, table: Table, before: Row, next: Row): DbErro
 }
 
 function validateDelete(db: DemoStore, table: Table, row: Row): DbError | null {
+  if (isDirectoryTable(table)) return directoryValidateDelete(db, table, row);
   if (table === "memberships" && row.role === "admin" && otherAdmins(db, row) === 0) return err("last_admin");
   if (table === "memberships") {
     for (const p of db.professionals) if (p.organization_id === row.organization_id && p.user_id === row.user_id) p.user_id = null;
@@ -1069,6 +1085,7 @@ function cashSessionTotals(v: Viewer, a: Row): Result {
 }
 
 const RPC: Record<string, (v: Viewer, args: Row) => Result> = {
+  ...DIRECTORY_RPC,
   open_cash_session: openCashSession,
   create_charge: createCharge,
   void_charge: voidCharge,

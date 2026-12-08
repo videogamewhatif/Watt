@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   poweredByHeader: false,
+  experimental: {
+    // Fotos del directorio: hasta 5 MB más el sobrecosto del formulario multipart.
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

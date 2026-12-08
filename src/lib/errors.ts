@@ -54,6 +54,17 @@ const MESSAGES: Record<string, string> = {
   concept_required: "Escribe el concepto del movimiento (mínimo 3 caracteres).",
   insufficient_cash: "No hay suficiente efectivo en caja para esta operación.",
   difference_needs_note: "El efectivo contado no coincide con el esperado. Escribe una nota que explique la diferencia.",
+  invalid_input: "Revisa los datos enviados.",
+  directory_field_forbidden: "Ese dato del perfil público solo lo cambia Administración.",
+  directory_slug_locked: "La dirección del perfil (slug) no cambia después de la primera publicación.",
+  directory_invalid_specialty: "Elige especialidades del catálogo del directorio.",
+  directory_photo_invalid: "La foto no corresponde a este perfil o sede.",
+  directory_photo_limit: "Cada sede admite hasta 8 fotos.",
+  directory_photo_immutable: "Solo se pueden cambiar el texto alternativo, el pie y el orden de una foto.",
+  directory_portrait_required: "El retrato es obligatorio en un perfil publicado: sube otro para reemplazarlo o retira el perfil.",
+  directory_location_in_use: "La sede aparece en un perfil publicado. Quítala del perfil y vuelve a publicarlo (o retíralo) antes de borrarla.",
+  directory_not_ready: "Al perfil le faltan datos obligatorios para publicarse.",
+  directory_token_invalid: "Token del directorio no válido.",
 };
 
 /** Errores de disponibilidad que permiten ofrecer horarios alternativos. */
@@ -64,7 +75,7 @@ export function errorCode(error: DbError): string {
   if (error.message && MESSAGES[error.message]) return error.message;
   switch (error.code) {
     case "23P01":
-      return error.message?.includes("availability_rules") ? "schedule_overlap" : "slot_taken";
+      return error.message?.includes("availability_rules") || error.message?.includes("directory_office_hours") ? "schedule_overlap" : "slot_taken";
     case "42501":
       return "forbidden";
     case "23503":
