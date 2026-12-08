@@ -4,14 +4,14 @@ import { navigationFor, permissionsFor } from "@/lib/permissions";
 describe("navegación por rol", () => {
   it("muestra solo los módulos permitidos", () => {
     const labels = (role: Parameters<typeof navigationFor>[0]) => navigationFor(role).map((i) => i.label);
-    expect(labels("admin")).toEqual(["Inicio", "Agenda", "Profesionales", "Pacientes", "Ventas", "Servicios", "Reportes", "Configuración"]);
+    expect(labels("admin")).toEqual(["Inicio", "Agenda", "Profesionales", "Pacientes", "Ventas", "Servicios", "Reportes", "Perfil público", "Configuración"]);
     expect(labels("reception")).toEqual(["Inicio", "Agenda", "Profesionales", "Pacientes", "Ventas", "Servicios", "Configuración"]);
     expect(labels("professional")).toEqual(["Inicio", "Agenda", "Mis pacientes", "Configuración"]);
   });
 
   it("quien tiene perfil profesional ve «Mi horario» debajo de Agenda", () => {
     const labels = navigationFor("professional", { ownSchedule: true }).map((i) => i.label);
-    expect(labels).toEqual(["Inicio", "Agenda", "Mi horario", "Mis pacientes", "Reportes", "Configuración"]);
+    expect(labels).toEqual(["Inicio", "Agenda", "Mi horario", "Mis pacientes", "Reportes", "Perfil público", "Configuración"]);
     expect(navigationFor("admin", { ownSchedule: true }).find((i) => i.href === "/mi-horario")?.section).toBe("general");
   });
 
@@ -25,6 +25,7 @@ describe("navegación por rol", () => {
       Ventas: "clinic",
       Servicios: "clinic",
       Reportes: "clinic",
+      "Perfil público": "clinic",
       Configuración: "settings",
     });
   });

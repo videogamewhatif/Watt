@@ -1,13 +1,13 @@
 "use client";
 
-import { CalendarClock, CalendarDays, ChartColumn, ChevronDown, ClipboardList, Contact, Ellipsis, Home, Settings, Stethoscope, Wallet } from "lucide-react";
+import { CalendarClock, CalendarDays, ChartColumn, ChevronDown, ClipboardList, Contact, Ellipsis, Globe, Home, Settings, Stethoscope, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import type { NavItem, NavLink, NavSection } from "@/lib/permissions";
 
-const ICONS = { home: Home, calendar: CalendarDays, schedule: CalendarClock, users: Stethoscope, contacts: Contact, cash: Wallet, services: ClipboardList, reports: ChartColumn, settings: Settings };
+const ICONS = { home: Home, calendar: CalendarDays, schedule: CalendarClock, users: Stethoscope, contacts: Contact, cash: Wallet, services: ClipboardList, reports: ChartColumn, globe: Globe, settings: Settings };
 
 function isActive(pathname: string, href: string, link?: Pick<NavLink, "exact" | "alsoActive">) {
   if (link?.exact) return pathname === href;

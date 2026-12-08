@@ -28,6 +28,13 @@ export function permissionsFor(role: MemberRole) {
      * vuelve a verificar en el servidor (ver features/billing/authz.ts).
      */
     manageBilling: role === "admin",
+    /**
+     * Perfil público en el directorio: Administración edita todo, publica y
+     * retira. El propio profesional (cuenta vinculada) edita parte de SU perfil
+     * y puede publicarlo; eso depende del vínculo, no del rol (ver
+     * directoryAccess). Recepción no tiene acceso.
+     */
+    manageDirectory: role === "admin",
   };
 }
 
@@ -50,7 +57,7 @@ export type NavLink = {
  */
 export type NavSection = "general" | "area" | "clinic" | "settings";
 export type NavItem = NavLink & {
-  icon: "home" | "calendar" | "schedule" | "users" | "contacts" | "cash" | "services" | "reports" | "settings";
+  icon: "home" | "calendar" | "schedule" | "users" | "contacts" | "cash" | "services" | "reports" | "globe" | "settings";
   section: NavSection;
   children?: NavLink[];
 };
@@ -86,6 +93,7 @@ export function navigationFor(role: MemberRole, { ownSchedule = false }: { ownSc
   if (can.viewCatalog) items.push({ href: "/servicios", label: "Servicios", icon: "services", section: "clinic" });
   // Quien atiende consultas siempre tiene al menos su propio reporte de actividad.
   if (can.financialReports || can.operationalReports || ownSchedule) items.push({ href: "/reportes", label: "Reportes", icon: "reports", section: "clinic" });
+  if (directoryAccess(role, ownSchedule) !== "none") items.push({ href: "/perfil-publico", label: "Perfil público", icon: "globe", section: "clinic" });
   items.push({
     href: "/configuracion",
     label: "Configuración",
@@ -94,4 +102,14 @@ export function navigationFor(role: MemberRole, { ownSchedule = false }: { ownSc
     children: can.manageBilling ? SETTINGS_NAV : undefined,
   });
   return items;
+}
+
+/**
+ * Acceso a «Perfil público»: Administración (todos los perfiles del espacio) o
+ * quien tiene un perfil profesional vinculado (solo el suyo). Recepción, nada.
+ */
+export function directoryAccess(role: MemberRole, hasOwnProfessional: boolean): "all" | "own" | "none" {
+  if (role === "admin") return "all";
+  if (role === "reception") return "none";
+  return hasOwnProfessional ? "own" : "none";
 }

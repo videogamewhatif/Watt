@@ -36,6 +36,7 @@ export const FEATURES = [
   { code: "module.cash", label: "Control de cobros (caja)", kind: "feature", group: "operacion" },
   { code: "module.schedules", label: "Horarios y bloqueos", kind: "feature", group: "operacion" },
   { code: "activity.history", label: "Historial de cambios de cada cita", kind: "feature", group: "operacion" },
+  { code: "directory.profile", label: "Perfil público en el directorio", kind: "feature", group: "operacion", hint: "Perfiles de tus profesionales en el directorio público de Wattalis." },
   { code: "areas.multiple", label: "Gestión de diferentes áreas médicas", kind: "feature", group: "operacion", hint: "Filtra agenda y profesionales por área (medicina, odontología, nutrición…)." },
   { code: "reports.basic", label: "Reportes básicos", kind: "feature", group: "reportes", hint: "Citas, citas atendidas sin cobro y actividad propia." },
   { code: "reports.financial", label: "Reportes financieros", kind: "feature", group: "reportes", hint: "Ventas, ingresos por concepto y cortes de caja." },
@@ -68,6 +69,7 @@ export const CORE_FEATURES: BooleanFeatureCode[] = [
   "module.schedules",
   "activity.history",
   "reports.basic",
+  "directory.profile",
 ];
 
 export type PlanSeed = {

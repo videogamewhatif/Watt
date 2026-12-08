@@ -2,6 +2,7 @@
 // calculadas a partir de hoy en la zona del espacio.
 import { addDays, isoWeekday, todayIn, zonedToInstant } from "@/lib/tz";
 import { sessionTotals } from "./cash";
+import { type DirectoryTable, emptyDirectoryTables, seedDirectory } from "./directory";
 import { DEMO_PERSONAS } from "./personas";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,7 +26,8 @@ export type DemoStore = Record<
   | "charges"
   | "charge_items"
   | "payments"
-  | "cash_movements",
+  | "cash_movements"
+  | DirectoryTable,
   Row[]
 > & { seq: number };
 
@@ -144,6 +146,7 @@ export function buildDemoStore(now = new Date()): DemoStore {
     charge_items: [],
     payments: [],
     cash_movements: [],
+    ...emptyDirectoryTables(),
   };
 
   const S = Object.fromEntries(store.services.map((s) => [s.name, s]));
@@ -173,6 +176,14 @@ export function buildDemoStore(now = new Date()): DemoStore {
   rule(O_CLINIC, P_SALAS, [6], [["09:00", "13:00"]]);
   rule(O_INDEP, P_LUIS, [1, 2, 3, 4, 5], [["08:00", "12:00"], ["16:00", "19:00"]]);
   rule(O_NUTRI, P_SOTO, [1, 2, 3, 4, 5, 6], [["10:00", "15:00"]]);
+
+  seedDirectory(store, {
+    organizationId: O_CLINIC,
+    professionalId: P_RUIZ,
+    serviceIds: [S["Consulta general"].id, S["Revisión de seguimiento"].id],
+    userId: U_LAURA,
+    iso,
+  });
 
   const contacts: [string, string, string, string | null, string | null, string][] = [
     ["maria", O_CLINIC, "María Fernanda López", "55 1234 0001", null, U_MARIO],

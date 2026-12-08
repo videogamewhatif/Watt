@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resetBillingDemo } from "@/features/billing/server";
+import { resetDemoMedia } from "@/features/directory/media/store";
 import { safeNext } from "@/lib/redirects";
 import { ACTIVE_WORKSPACE_COOKIE } from "@/lib/session";
 import { resetDemoStore } from "./data";
@@ -34,6 +35,7 @@ export async function exitDemo() {
 export async function resetDemo() {
   if (!isDemoEnabled() || !(await cookies()).get(DEMO_COOKIE)) return;
   resetDemoStore();
+  resetDemoMedia();
   await resetBillingDemo();
   revalidatePath("/", "layout");
 }
